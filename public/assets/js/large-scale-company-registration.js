@@ -311,6 +311,13 @@ btnTraderRegistrationForm.addEventListener('click', (e) => {
             ) {
                 displayServerValidation(res.message);
             }
+        }).fail((xhr) => {
+            if (xhr && xhr.status === 400 && xhr.responseJSON && Array.isArray(xhr.responseJSON.message)) {
+                displayServerValidation(xhr.responseJSON.message);
+                return;
+            }
+
+            Swal.fire('Warning', 'Something went wrong. Please contact the administrator.', 'warning');
         });
     } else {
         Swal.fire('Warning', 'At least one required field is incomplete.', 'warning');
