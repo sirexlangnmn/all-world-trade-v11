@@ -21,7 +21,24 @@ function loginSubmitHandler(e) {
         error: function (xhr) {
             if (xhr && xhr.status === 429) {
                 Swal.fire('Too many attempts', 'Please try again later.', 'warning');
+                return;
             }
+
+            if (xhr && xhr.status === 400) {
+                const message = xhr.responseJSON && xhr.responseJSON.message;
+                const text = Array.isArray(message)
+                    ? message.map((item) => item.msg || item).join(' ')
+                    : message;
+
+                Swal.fire({
+                    title: 'Error',
+                    text: text || 'Please check your input.',
+                    icon: 'error',
+                });
+                return;
+            }
+
+            Swal.fire('Error', 'Please check your email address and password', 'error');
         },
     });
 }

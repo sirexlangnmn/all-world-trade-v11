@@ -5,13 +5,15 @@ const { AuthService } = require('../services/auth.service');
 
 // POST /api/post/login-process (public/assets/js/login.js serializes the form).
 //
-// The response contract is frozen by docs/tasks/002-fix-sql-injection-login.md
-// and must not drift: `login.js` has no `error:` handler, so the two failure
-// paths have to stay on HTTP 200 or the SweetAlert never fires. Keeping the
-// messages here makes that contract a single named thing rather than string
-// literals scattered through the handler.
+// HTTP status policy (docs/tasks/022-Validation-Errors-Return-HTTP-200.md):
+// input-validation failures are HTTP 400, while authentication failures stay
+// HTTP 200 for the current client contract. `login.js` handles both the 400
+// (`error:` branch) and the legacy 200 response bodies, so the two remain
+// distinguishable to logs and monitoring without changing the JSON shapes.
+// Keeping the messages here makes that contract a single named thing rather
+// than string literals scattered through the handler.
 const MESSAGES = Object.freeze({
-    // HTTP 200 -- validation middleware rejected the input.
+    // HTTP 400 -- validation middleware rejected the input.
     invalid: 'Please enter Username and Password!',
     // HTTP 200 -- every authentication failure, indistinguishable by design.
     rejected: 'Please check your email address and password',
@@ -55,11 +57,11 @@ function buildSessionUser(account) {
 function createLoginHandler(authService) {
     return async function loginHandler(req, res) {
         const errors = validationResult(req);
-        if (!errors.isEmpty()) return res.status(200).send({ message: errors.array() });
+        if (!errors.isEmpty()) return res.status(400).send({ message: errors.array() });
 
         const credentials = mapLoginCredentials(req.body);
         if (!credentials.email || !credentials.password) {
-            return res.status(200).send({ message: MESSAGES.invalid });
+            return res.status(400).send({ message: MESSAGES.invalid });
         }
 
         try {

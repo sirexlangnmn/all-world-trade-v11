@@ -1,6 +1,6 @@
 placeholders value:
-{findings} = Finding 21: ORDER BY RAND() Performance
-{file_name} = 021-ORDER-BY-RAND-Performance.md
+{findings} = Finding 22: Validation Errors Return HTTP 200
+{file_name} = 022-Validation-Errors-Return-HTTP-200.md
 
 read the file
 
