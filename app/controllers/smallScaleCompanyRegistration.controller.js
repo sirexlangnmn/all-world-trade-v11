@@ -62,7 +62,7 @@ exports.update = (req, res) => {
     try {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
-            return res.status(200).send({
+            return res.status(400).send({
                 message: errors.array(),
             });
         }

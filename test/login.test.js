@@ -312,7 +312,7 @@ test('unknown-account and wrong-password paths cost comparable time', async () =
     );
 });
 
-// --- Controller: the frozen HTTP contract ---------------------------------
+// --- Controller: HTTP contract (400 for validation, 200 for auth) --------
 
 // express-validator 7 stores its contexts on the request under this key and
 // `validationResult` reads them from there (lib/base.js -> contextsKey).
@@ -341,7 +341,7 @@ function fakeRes() {
 
 const VALID_FIELD_ERRORS = [{ type: 'field', msg: 'Not a valid email address', path: 'loginEmailAddress' }];
 
-test('controller: a validation failure is HTTP 200 with the errors array and no query', async () => {
+test('controller: a validation failure is HTTP 400 with the errors array and no query', async () => {
     let called = false;
     const handler = controller.createLoginHandler({
         authenticate: async () => {
@@ -353,12 +353,12 @@ test('controller: a validation failure is HTTP 200 with the errors array and no 
     const res = fakeRes();
     await handler(fakeReq({ errors: VALID_FIELD_ERRORS }), res);
 
-    assert.strictEqual(res.statusCode, 200, 'validation failures stay HTTP 200');
+    assert.strictEqual(res.statusCode, 400, 'validation failures are HTTP 400');
     assert.deepStrictEqual(res.payload, { message: VALID_FIELD_ERRORS });
     assert.strictEqual(called, false, 'the service is never reached');
 });
 
-test('controller: a missing field is HTTP 200 with the exact missing-fields message', async () => {
+test('controller: a missing field is HTTP 400 with the exact missing-fields message', async () => {
     for (const body of [{}, { loginEmailAddress: '' }, { loginPassword: '' }, { loginPassword: 'x' }]) {
         let called = false;
         const handler = controller.createLoginHandler({
@@ -371,7 +371,7 @@ test('controller: a missing field is HTTP 200 with the exact missing-fields mess
         const res = fakeRes();
         await handler(fakeReq({ body }), res);
 
-        assert.strictEqual(res.statusCode, 200);
+        assert.strictEqual(res.statusCode, 400);
         assert.deepStrictEqual(res.payload, { message: 'Please enter Username and Password!' });
         assert.strictEqual(called, false, 'the service is never reached');
     }
@@ -384,6 +384,7 @@ test('controller: a missing body is answered with the missing-fields message, no
     const res = fakeRes();
     await handler(req, res);
 
+    assert.strictEqual(res.statusCode, 400);
     assert.deepStrictEqual(res.payload, { message: 'Please enter Username and Password!' });
 });
 

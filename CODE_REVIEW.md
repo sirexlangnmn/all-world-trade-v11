@@ -567,6 +567,8 @@ return res.status(200).send({ message: errors.array() });
 2. Change `res.status(200)` to `res.status(400)` in `registration_v2.controller.js:30`
 3. Audit all other controllers for similar issues
 
+**Status:** Fixed in the active code paths. The stale location above (`app/controllers/login.controller.js`) is superseded by the working tree; the active login controller is `app/db_controllers/login.controller.js`. Validation-failure branches now return HTTP 400 with the unchanged `{ message: errors.array() }` body in login (validator and missing-email/password fallback), `registration_v2`, all four Sequelize tier registration controllers, and the audited support/help/legacy controllers. Login authentication failures remain HTTP 200 by design; success stays 200 and server faults stay 500. Browser handlers were updated in the same change: `login.js` handles 400 while preserving the 429 branch, and the five registration clients gained `.fail()` handlers that reuse the existing `displayServerValidation(...)` helpers. Regression coverage lives in `test/022-validation-errors-return-http-400.test.js`; `test/login.test.js` expectations were updated. The dead `app/db_controllers/registration_v2.controller copy.js` is intentionally untouched (Finding 24/45). Shared validation/response middleware remains out of scope for Findings 38 and 43.
+
 ---
 
 ### Finding 23: Reset Token Not Invalidated After Use
